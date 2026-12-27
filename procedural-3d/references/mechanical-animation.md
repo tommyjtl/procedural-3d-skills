@@ -1,0 +1,51 @@
+# Motion from constraints
+
+Pick the independent coordinates first. For a crane those could be base angle, boom elevation and cable payout. Compute the rest from joint and length constraints. Write down the coordinate frame and units of every attachment.
+
+## A moving assembly surges along a smooth curve
+
+|Aspect|Guidance|
+|---|---|
+|Symptom|An object accelerates near short segments or a wheel slips along the surface.|
+|Cause|Uniform curve parameter increments rarely mean uniform distance. Wheel angle is being integrated on a different clock.|
+|Technique|Sample the path, accumulate chord lengths and store parameter against distance. Subdivide bends until distance error is acceptable. At time t compute total travel s from the speed law. Locate its bracket by binary search, interpolate the parameter and evaluate the path. For pure rolling derive rotation from s divided by effective radius, with sign from local axes.|
+|Why it works|The body and rotating parts share a measurable quantity. Random access no longer depends on frame count.|
+|Verify|Mark a point on the rim and a world distance of one circumference. Test constant travel over straight and curved sections, including reverse and pauses. Compare transforms at the same time under different frame cadences.|
+|Common mistakes|Feeding metres into a normalized parameter, using visual flange radius, accumulating angle during pause or wrapping distance before computing rotations.|
+|Skip or adapt|For intentional slip, skids or independently powered rollers model relative speed explicitly. A centerline approximation cannot give exact contact on both sides of a tight turn.|
+
+For varying speed, use an analytic integral or a cumulative time-to-distance table. For a two-support body sample the contact path at the front and rear, align the body with their chord, and align swiveling supports with their own tangents. If rigid spacing matters, solve for the rear path distance that preserves the chord length. A fixed arc offset shortens the chord in bends.
+
+## A rod detaches or changes length during the stroke
+
+|Aspect|Guidance|
+|---|---|
+|Symptom|Endpoints align at rest but slide apart around quarter-turn. The linkage flips near an extreme.|
+|Cause|Visually related parts use independent sine waves or inconsistent local spaces. A distance constraint was implicit.|
+|Technique|Compute pin locations first. Transform both into the same frame. For a slider on the x axis and a crank pin (x,y) connected by length L, the slider coordinate is x ± sqrt(L²−y²). Pick the branch matching the assembly. Position the rod between endpoints, with orientation atan2 of their difference in the motion plane.|
+|Why it works|The triangle enforces length throughout a stroke. Independent sinusoidal displacement only approximates the solution.|
+|Verify|Sample a complete cycle including both dead centers. Plot maximum absolute length residual and pin separation. Examine a side strip and a view down the shaft for collisions.|
+|Common mistakes|Taking the absolute value of an impossible radicand, replacing a fixed-length rod by a stretching mesh, or rotating about the midpoint when the mesh origin is at the pin.|
+|Skip or adapt|A flexible cable or deforming hose needs its own sag or strain model. Mechanisms with multiple closed loops may need numerical constraints.|
+
+For a second pivot fixed at B and a driven pin at A, intersect two circles with radii r and s. With d = length(B−A), a = (r²−s²+d²)/(2d) and u = (B−A)/d, the joint is A + a u ± sqrt(r²−a²) perpendicular(u). Reject zero distance and unreachable lengths. Clamp only tiny negative roundoff. Store a consistent assembly branch for direct seeking.
+
+## Seeking changes the motion
+
+|Aspect|Guidance|
+|---|---|
+|Symptom|A frame reached by scrubbing differs from continuous playback. Pausing freezes the main subject while weather still moves.|
+|Cause|Secondary motion consumes wall time, an order-sensitive random stream or an unstored integrator state.|
+|Technique|Use one simulation time for all layers. Give events stable integer birth IDs and derive random attributes from seed plus ID. Reconstruct the visible age range at a requested time. For history-dependent physics use fixed steps with snapshots containing state and random cursors.|
+|Why it works|The state becomes a function of declared inputs. Changing frame cadence or skipping unseen events cannot silently redirect the simulation.|
+|Verify|Compare transforms and first rendered frames after direct, forward, reverse and unrelated seeks. If transforms match and pixels differ, inspect rendering history. Test a loop boundary.|
+|Common mistakes|Calling a random function from a draw callback, reseeding only the primary object, or updating damping once per displayed frame.|
+|Skip or adapt|A live user-driven simulation can legitimately depend on history. For reproducible tests record its input stream and reset point.|
+
+```text
+age = requestedTime - eventBirth
+p = emitterAt(eventBirth) + inheritedVelocity * age + drift(age)
+phase = travel / effectiveRadius + phaseOffset
+```
+
+Use a bounded, continuous age envelope. When emission follows a mechanism, derive event timing from unwrapped phase crossings so speed changes affect both.
