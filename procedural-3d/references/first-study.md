@@ -29,7 +29,7 @@ export default function build({ THREE: T, scene, key }) {
 }
 ```
 
-The function receives `THREE, scene, renderer, camera, sky, key`. It can return a per-frame function that updates the objects from `spec.time` and returns a plain measurement object. The sketch may import from `three`, the [conifer helper](conifer-study.md) and the [sightline probe](sightlines.md) in the pack. Keep it self-contained otherwise. Avoid accumulating state from previous frames. Put mutable dimensions in the module and keep the plan stable for before/after captures.
+The function receives `THREE, scene, renderer, camera, sky, key`. It can return a per-frame function that updates the objects from `spec.time` and returns a plain measurement object. The sketch may import from `three`, the [conifer helper](conifer-study.md), the [sightline probe](sightlines.md) and the [geometry audit](common-failures.md#an-entire-population-or-layer-fails-to-draw) in the pack. Keep it self-contained otherwise. Avoid accumulating state from previous frames. Put mutable dimensions in the module and keep the plan stable for before/after captures.
 
 ```json
 {

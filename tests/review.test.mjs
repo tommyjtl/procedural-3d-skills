@@ -29,6 +29,8 @@ test('frame receipts, matched crops, replay and study mode', { timeout: 180000 }
         ctx.fillStyle=mode==='/edit'?'#f33':'#33f'
         ctx.fillRect(50+(mode==='/history'?count++:0),40,30,20)
         if(mode==='/error') console.error('test shader error')
+        if(mode==='/gl')console.warn('GL_INVALID_OPERATION: glDrawElements: Vertex buffer is not big enough for the draw call.')
+        if(mode==='/note')console.warn('Deprecated setting, using standard shadow map instead.')
         return {view,time:mode==='/wrap'?time%2:mode==='/stale'?0:time,
           checks:[{name:'clearance',value:mode==='/overlap'?-.1:.1,min:0}]}
       }}
@@ -93,6 +95,9 @@ test('frame receipts, matched crops, replay and study mode', { timeout: 180000 }
     await check('stale', { error: /Stale or missing/ })
     assert.ok(existsSync(join(dir, 'stale', 'sheet-1.jpg')))
     await check('error', { error: /test shader error/ })
+    await check('gl', { error: /GL_INVALID_OPERATION/ })
+    const note = await check('note')
+    assert.equal(note.warnings.filter((s) => s.includes('Deprecated')).length, 1)
     await check('overlap', { error: /clearance/ })
     assert.ok(existsSync(join(dir, 'overlap', 'frame-open.png')))
     const corrected = await check('markers', { previous: 'overlap' })
@@ -204,4 +209,40 @@ test('projected span, clipping and blocked lines of sight', async () => {
   assert.equal(side.clearFraction, 0.8)
   assert.equal(sightline(T, { ...input, camera: ortho, b: a }).samples.length, 1)
   assert.ok(sightline(T, { ...input, camera: ortho, b: new T.Vector3(3, 0, 0) }).minimumInsetPx < 0)
+})
+
+test('find invalid indices, truncated UVs and instance capacity on the built scene', async () => {
+  const T = await import('three')
+  const { auditGeometry } = await import('../procedural-3d/lib/geometry-audit.mjs')
+  const scene = new T.Scene()
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3))
+  geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2))
+  geo.setIndex([0, 1, 2])
+  const mesh = new T.InstancedMesh(geo, new T.MeshBasicMaterial(), 2)
+  mesh.name = 'specimen'
+  scene.add(mesh)
+  assert.deepEqual(auditGeometry(scene).issues, [])
+  geo.setIndex([0, 1, 2, 0, 1, 3])
+  assert.deepEqual(
+    auditGeometry(scene).issues.map((i) => i.attribute),
+    ['position', 'uv'],
+  )
+  geo.setDrawRange(0, 3)
+  assert.deepEqual(auditGeometry(scene).issues, [])
+  geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0], 2))
+  mesh.count = 3
+  geo.attributes.position.setY(1, NaN)
+  const errors = auditGeometry(scene).issues
+  assert.equal(errors.length, 3)
+  assert.ok(errors.every((e) => e.object.includes('specimen')))
+  assert.ok(errors.some((e) => e.attribute === 'instanceMatrix'))
+  assert.ok(errors.some((e) => e.problem.includes('Non-finite')))
+  mesh.count = 2
+  geo.attributes.position.setY(1, 0)
+  geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2))
+  assert.deepEqual(auditGeometry(scene).issues, [])
+  geo.dispose()
+  mesh.material.dispose()
+  mesh.dispose()
 })

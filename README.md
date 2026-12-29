@@ -20,6 +20,7 @@ Copy the complete `procedural-3d/` folder into the project's `skills/` directory
 - [Get a first render without a server](procedural-3d/references/first-study.md)
 - [How to design a part for the camera](procedural-3d/references/close-work.md)
 - [How to build foliage and eroded surfaces](procedural-3d/references/living-surfaces.md)
+- [Check a generated mesh for invalid buffers](procedural-3d/references/common-failures.md#an-entire-population-or-layer-fails-to-draw)
 - [Camera visibility and occlusion checks](procedural-3d/references/sightlines.md)
 - [Seeded conifer geometry with three detail levels](procedural-3d/references/conifer-study.md)
 - [Browser captures and matched comparisons](procedural-3d/references/browser-review.md) with an optional [Node script](procedural-3d/scripts/review.mjs)

@@ -89,7 +89,7 @@ export async function mountStudy(page, plan, projectRequire) {
   ])
   if (fs.existsSync(path.join(dir, 'three.core.js')))
     files.set('/three.core.js', path.join(dir, 'three.core.js'))
-  for (const moduleName of ['conifer.mjs', 'sightline.mjs']) {
+  for (const moduleName of ['conifer.mjs', 'sightline.mjs', 'geometry-audit.mjs']) {
     const helper = fileURLToPath(new URL('../lib/' + moduleName, import.meta.url))
     if (fs.existsSync(helper)) files.set('/lib/' + moduleName, helper)
   }

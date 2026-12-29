@@ -16,6 +16,21 @@ Pick the closest visible symptom. First preserve a failing frame. Bypass one lay
 |Hitch at one angle|Tag shadow, mirror and detail counts separately|[Performance](performance.md)|
 |Looks different after a restart|Compare manifests before judging images|[Visual loop](visual-feedback-loop.md)|
 
+## An entire population or layer fails to draw
+
+A landscape can still have a skyline after a draw fails. Check console warnings for invalid WebGL operations. Preserve object names on merged geometry and instance batches. For Three.js, run the [geometry audit](../lib/geometry-audit.mjs) once after construction, when the intended instance counts are set. In an application, import by the actual local path. The example uses the [study runner](first-study.md) import name.
+
+```js
+import { auditGeometry } from 'procedural-3d/geometry-audit.mjs'
+
+const scan = auditGeometry(scene)
+if (scan.issues.length) throw Error(JSON.stringify(scan.issues.slice(0, 6)))
+```
+
+The report identifies the object, geometry and suspect attribute. Compare the largest referenced index in the draw range with the record count of each per-vertex buffer. The last valid index is count minus one. Check the first and last row of a grid, seam closure, extra caps, and optional branches that append a position but omit the corresponding normal, color or UV. Do the same for instance capacity. Fix the generator before changing light, exposure or fog. Confirm the formerly missing layer in a fresh render.
+
+This is a CPU-side inspection of Three.js buffer attributes plus instance counts. It also examines hidden children and may flag unused attributes. It does not validate custom GPU storage, draw groups, materials, deformed output or appearance. For very large debug builds, pass `{finite:false}` to skip the full numeric scan. Run the complete check at a milestone.
+
 ## Flicker could be depth fighting, aliasing or simulation jitter
 
 |Aspect|Guidance|

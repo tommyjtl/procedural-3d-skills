@@ -242,6 +242,17 @@ async function run() {
   try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
     board = await browser.newPage({ deviceScaleFactor: 1 })
+    let rejectBoot
+    const failedDuringBoot = new Promise((_, reject) => {
+      rejectBoot = reject
+    })
+    function reportFault(message) {
+      const reason = message.slice(0, 1200)
+      if (!report.errors.includes(reason)) report.errors.push(reason)
+      if (rejectBoot) rejectBoot(Error(reason))
+    }
+    // A fault can arrive before navigation resolves and before the wait is installed.
+    failedDuringBoot.catch(() => {})
     page.on('console', (msg) => {
       if (
         msg.type() === 'error' &&
@@ -251,10 +262,16 @@ async function run() {
         report.warnings.push('Preview favicon is missing')
         return
       }
-      if (msg.type() === 'error' || /shader error|validate_status false|context lost/i.test(msg.text()))
-        report.errors.push(msg.text().slice(0, 1200))
+      const fault =
+        /shader error|validate_status false|context lost|GL_(?:INVALID_\w+|OUT_OF_MEMORY)|WebGL:\s*(?:INVALID_\w+|OUT_OF_MEMORY)|incomplete framebuffer|vertex buffer is not big enough/i
+      if (msg.type() === 'error' || (msg.type() === 'warning' && fault.test(msg.text())))
+        reportFault(msg.text())
+      else if (msg.type() === 'warning' && report.warnings.length < 30) {
+        const warning = msg.text().slice(0, 480)
+        if (!report.warnings.includes(warning)) report.warnings.push(warning)
+      }
     })
-    page.on('pageerror', (error) => report.errors.push(error.message))
+    page.on('pageerror', (error) => reportFault(error.message))
     const target = plan.study
       ? await (await import('./study.mjs')).mountStudy(page, plan, requireHere)
       : url
@@ -262,8 +279,9 @@ async function run() {
     if (report.errors.length) throw Error(report.errors[0])
     await Promise.race([
       page.waitForFunction(() => typeof window.__p3d?.frame === 'function', null, { timeout: 60000 }),
-      new Promise((_, reject) => page.once('pageerror', reject)),
+      failedDuringBoot,
     ])
+    rejectBoot = null
     await page.evaluate(() => document.fonts.ready.then(() => true))
     for (const spec of frames) {
       const { png, state, sha256 } = await inspect(page, spec, plan.loopSeconds)

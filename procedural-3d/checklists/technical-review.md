@@ -14,6 +14,7 @@ Record the observed value or failing case beside each applicable check.
 
 - [ ] Log the actual backend and adapter or mark them unknown. Confirm the intended color target and sampleable depth path.
 - [ ] Cold reload with error capture. Test plain and instanced variants. Reject missing shader programs even if a canvas appears.
+- [ ] Check WebGL warnings as well as exceptions. Use the [geometry audit](../references/common-failures.md#an-entire-population-or-layer-fails-to-draw) on generated Three.js meshes. A rejected draw can leave a plausible frame with a whole layer missing. Verify index ranges against every active attribute, item sizes, finite values and instance capacities, especially after a branch skips one attribute or adds a cap.
 - [ ] Verify one final display transform. Test with atmosphere, post and auxiliary passes individually disabled.
 - [ ] Auxiliary passes restore light flags, visibility, clipping, targets, viewport and detail. Check first-frame replays after unrelated seeks.
 - [ ] UI hiding, manual movement, resize, preset changes and rebuilds preserve timing and expected state.
