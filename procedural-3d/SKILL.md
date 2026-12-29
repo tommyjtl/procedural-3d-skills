@@ -39,6 +39,7 @@ Keep a short record of decisions, replay inputs and the next failure to test. St
 |Custom effects or broken render passes|[Shaders](references/shader-techniques.md)|
 |Detached parts, speed or replay|[Motion](references/mechanical-animation.md)|
 |Lens, framing, continuity or focus|[Cinematography](references/cinematography.md)|
+|A detail is too small, clipped or blocked|[Sightline probe](references/sightlines.md)|
 |Pacing, cost and quality tiers|[Performance](references/performance.md)|
 |Unclear cause|[Failure triage](references/common-failures.md)|
 

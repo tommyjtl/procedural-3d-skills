@@ -2,6 +2,8 @@
 
 For every shot state the fact it reveals, the feature the eye follows, the intended occlusion and the reason to cut. A compact example is “the clamp closes, the payload clears the parapet, a low view reveals the drop, a quiet interior shows the operator's response.”
 
+For a tracked detail, [measure screen size and likely occlusion](sightlines.md) and inspect the worst moment in the film.
+
 ## The camera feels like a model viewer
 
 |Aspect|Guidance|

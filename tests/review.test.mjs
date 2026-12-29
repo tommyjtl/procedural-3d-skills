@@ -163,3 +163,45 @@ test('conifer variants are deterministic, finite and cheaper at distance', async
   assert.throws(() => coniferGeometry(T, { height: -1 }))
   assert.throws(() => coniferGeometry(T, { snow: 2 }))
 })
+
+test('projected span, clipping and blocked lines of sight', async () => {
+  const T = await import('three')
+  const { sightline } = await import('../procedural-3d/lib/sightline.mjs')
+  const c = new T.PerspectiveCamera(90, 2, 1, 30)
+  c.position.set(0, 0, 5)
+  c.updateMatrixWorld()
+  const a = new T.Vector3(-1, 0, 0),
+    b = new T.Vector3(1, 0, 0)
+  const input = { camera: c, width: 1000, height: 500, a, b }
+  const shot = sightline(T, input)
+  assert.ok(Math.abs(shot.spanPx - 100) < 1e-7)
+  assert.equal(shot.minimumInsetPx, 250)
+  assert.equal(shot.clearFraction, null)
+  const post = new T.Mesh(new T.BoxGeometry(0.12, 4, 0.15), new T.MeshBasicMaterial())
+  post.name = 'post'
+  post.position.z = 2
+  post.updateMatrixWorld()
+  const blocked = sightline(T, { ...input, blockers: [post] })
+  assert.equal(blocked.clearFraction, 0.8)
+  assert.equal(blocked.samples[2].by, 'post')
+  post.visible = false
+  assert.equal(sightline(T, { ...input, blockers: [post] }).clearFraction, 1)
+  post.visible = true
+  post.position.z = -2
+  post.updateMatrixWorld()
+  assert.equal(sightline(T, { ...input, blockers: [post] }).clearFraction, 1)
+  post.position.z = 4.7
+  post.updateMatrixWorld()
+  assert.equal(sightline(T, { ...input, blockers: [post] }).clearFraction, 1)
+  const clipped = sightline(T, { ...input, b: new T.Vector3(0, 1, 6) })
+  assert.equal(clipped.spanPx, null)
+  assert.ok(clipped.inFrameFraction < 1)
+  const ortho = new T.OrthographicCamera(-2, 2, 1, -1, 0.1, 50)
+  ortho.position.z = 7
+  ortho.updateMatrixWorld()
+  const side = sightline(T, { ...input, camera: ortho, blockers: [post] })
+  assert.equal(side.spanPx, 500)
+  assert.equal(side.clearFraction, 0.8)
+  assert.equal(sightline(T, { ...input, camera: ortho, b: a }).samples.length, 1)
+  assert.ok(sightline(T, { ...input, camera: ortho, b: new T.Vector3(3, 0, 0) }).minimumInsetPx < 0)
+})

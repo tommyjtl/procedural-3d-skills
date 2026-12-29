@@ -89,8 +89,10 @@ export async function mountStudy(page, plan, projectRequire) {
   ])
   if (fs.existsSync(path.join(dir, 'three.core.js')))
     files.set('/three.core.js', path.join(dir, 'three.core.js'))
-  const helper = fileURLToPath(new URL('../lib/conifer.mjs', import.meta.url))
-  if (fs.existsSync(helper)) files.set('/lib/conifer.mjs', helper)
+  for (const moduleName of ['conifer.mjs', 'sightline.mjs']) {
+    const helper = fileURLToPath(new URL('../lib/' + moduleName, import.meta.url))
+    if (fs.existsSync(helper)) files.set('/lib/' + moduleName, helper)
+  }
   const origin = 'http://study.localhost'
   await page.route('**/*', async (route) => {
     const { origin: from, pathname } = new URL(route.request().url())

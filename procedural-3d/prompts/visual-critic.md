@@ -10,4 +10,6 @@ Use a separate review context when authorized. Supply only the following prompt,
 >
 > For each matched pair choose A, B, indistinguishable or incomparable. Give one advantage and any loss. If framing or exposure prevents a fair judgment, ask for the smallest extra view that would decide it. End with the first fix and the frame that must survive it.
 
+When comparing different shots, send one pair at a time if the reviewer is likely to confuse frames. Ask for two visible landmarks and their locations on each side before a preference. Reject a verdict that describes a different image. If the choice matters, present the pair again with sides reversed in a fresh context. Report a split decision as uncertain. A preference for brighter hardware or a closer view cannot establish mechanical correctness.
+
 For limited vision, send one pair and ask only “Which version makes the action easier to read, what edge or highlight decides it, and what gets worse?”

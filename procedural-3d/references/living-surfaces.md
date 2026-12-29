@@ -12,6 +12,8 @@ For an evergreen try the [runnable construction study](conifer-study.md). The pr
 4. **Light the large form through the small pieces.** Mix individual normals toward a coherent lobe normal, for example the normalized gradient of an ellipsoid `(p - center) / (radii * radii)` in lobe space. Transform normals correctly for scale. Preserve local variation and a darker interior. Rotate the light. Check a readable light-side cap, shadowed core, gaps, thin backlit rims and a matching cast shadow. Avoid black card backs, alpha fringes and identical highlights.
 5. **Accumulate and move by cause.** Put snow or dust on interrupted upper supports. Let branch tips break through, leave recesses exposed and vary deposits with slope, shelter and load. Displace a parent and its children together. Wind has a field moving across the canopy, a branch response and lighter tip flutter. Lock the base. Test the strongest gust in silhouette and check shadow motion.
 
+Check the transition from masses to sprays with the camera pulled back. If a dense grove has become a field of bare poles, restore connected volumes at the branch scale. Widen the supported fans or add overlapping side growth while retaining holes around the tips. Inspect the final background through the moving foreground. A tree classified as distant from the route can be centimetres from a cutaway camera.
+
 ## From one blade to a meadow
 
 Model the near blade as a strip with a spine, two edges that meet at the tip, curvature, a crease and a changing width. Bend along height, anchored at the actual ground. A tuft can distribute roots by increasing radius and a turning angle, with separate variation for length, lean and azimuth.
