@@ -2,12 +2,13 @@
 // in memory. No open port, installation, scaffold or generated project files.
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const html = `<!doctype html>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <style>body{margin:0;overflow:hidden}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.js","procedural-3d/":"./lib/"}}</script>
 <script type="module">
 import * as THREE from 'three'
 import build from './study.mjs'
@@ -58,7 +59,7 @@ window.__p3d={
     const saved=scene.overrideMaterial
     if (spec.clay) scene.overrideMaterial=clay
     try { renderer.render(scene,camera) } finally { scene.overrideMaterial=saved }
-    return {time:spec.time,view:spec.view,eye:camera.position.toArray(),
+    return {revision:THREE.REVISION,time:spec.time,view:spec.view,eye:camera.position.toArray(),
       orientation:camera.quaternion.toArray(),fov:camera.fov,
       calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,...measurements}
   }
@@ -66,30 +67,38 @@ window.__p3d={
 </script>`
 
 export async function mountStudy(page, plan, projectRequire) {
-  const root=fs.realpathSync(process.cwd())
-  const source=fs.realpathSync(plan.study)
-  const rel=path.relative(root,source)
-  if (path.isAbsolute(rel) || rel.startsWith('..'+path.sep) || !/\.[cm]?js$/i.test(source))
+  const root = fs.realpathSync(process.cwd())
+  const source = fs.realpathSync(plan.study)
+  const rel = path.relative(root, source)
+  if (path.isAbsolute(rel) || rel.startsWith('..' + path.sep) || !/\.[cm]?js$/i.test(source))
     throw Error('Choose a local ES module in the scene project')
   for (const spec of plan.frames) {
-    for(const p of [spec.eye,spec.aim]) {
-      if (!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite))
+    for (const p of [spec.eye, spec.aim]) {
+      if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite))
         throw Error('Each study camera needs eye and aim arrays of three coordinates')
     }
-    if (spec.eye.every((v,i)=>v===spec.aim[i])) throw Error('Camera eye coincides with aim in '+spec.id)
-    if (spec.fov!==undefined && !(typeof spec.fov==='number' && spec.fov>0 && spec.fov<180))
+    if (spec.eye.every((v, i) => v === spec.aim[i]))
+      throw Error('Camera eye coincides with aim in ' + spec.id)
+    if (spec.fov !== undefined && !(typeof spec.fov === 'number' && spec.fov > 0 && spec.fov < 180))
       throw Error('Use a vertical field of view between 0 and 180 degrees')
   }
-  const dir=path.dirname(projectRequire.resolve('three'))
-  const files = new Map([['/study.mjs',source],['/three.module.js',path.join(dir,'three.module.js')]])
-  if (fs.existsSync(path.join(dir,'three.core.js'))) files.set('/three.core.js',path.join(dir,'three.core.js'))
-  const origin='http://study.localhost'
-  await page.route('**/*',async route=>{
-    const {origin:from,pathname}=new URL(route.request().url())
-    if (from!==origin) return route.abort()
-    if (pathname==='/') return route.fulfill({contentType:'text/html',body:html})
-    if (!files.has(pathname)) return route.fulfill({status:404,body:'Use one self-contained module with three'})
-    return route.fulfill({path:files.get(pathname),contentType:'application/javascript'})
+  const dir = path.dirname(projectRequire.resolve('three'))
+  const files = new Map([
+    ['/study.mjs', source],
+    ['/three.module.js', path.join(dir, 'three.module.js')],
+  ])
+  if (fs.existsSync(path.join(dir, 'three.core.js')))
+    files.set('/three.core.js', path.join(dir, 'three.core.js'))
+  const helper = fileURLToPath(new URL('../lib/conifer.mjs', import.meta.url))
+  if (fs.existsSync(helper)) files.set('/lib/conifer.mjs', helper)
+  const origin = 'http://study.localhost'
+  await page.route('**/*', async (route) => {
+    const { origin: from, pathname } = new URL(route.request().url())
+    if (from !== origin) return route.abort()
+    if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: html })
+    if (!files.has(pathname))
+      return route.fulfill({ status: 404, body: 'Use one self-contained module with three' })
+    return route.fulfill({ path: files.get(pathname), contentType: 'application/javascript' })
   })
-  return origin+'/'
+  return origin + '/'
 }

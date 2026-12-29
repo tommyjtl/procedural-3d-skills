@@ -4,6 +4,8 @@ Build one specimen in its intended light. Save four views of the same patch as y
 
 ## Tree or branching form
 
+For an evergreen try the [runnable construction study](conifer-study.md). The principles below also work for changing the silhouette or building a different species.
+
 1. **Trace the support.** Extrude a tapered, slightly asymmetric trunk from a root flare. Split it into unequal limbs following light, weight, space and age. Carry taper through the forks. Root each child into its parent. Inspect the bare skeleton from below. Avoid branches that all start at one height, vanish into air or terminate at the center of a single ball.
 2. **Sculpt connected masses.** Sketch crown volumes around the limb ends with offsets, lean, overlapping lobes and holes. Vary which side reaches furthest. Check the negative spaces against sky from the actual low view. For a conifer grow irregular whorls, drooping limbs, secondary forks, gaps and lifted tips. Keep a broken interior where light can pass.
 3. **Convert volume to silhouette.** Use the masses as guides. Place groups of smaller sprays along branches and unevenly over the exposed shell. Make some protrude beyond it. For broad leaves, procedurally cut clusters on small oriented cards, or fold leaf pairs along midribs. For needles, fan tapered sprays on terminal twigs. From the side, avoid faces going edge-on together. Keep the middle dense enough for shade. Remove or shrink any proxy that reads as a solid sphere or skirt.

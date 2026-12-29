@@ -20,6 +20,7 @@ Copy the complete `procedural-3d/` folder into the project's `skills/` directory
 - [Get a first render without a server](procedural-3d/references/first-study.md)
 - [How to design a part for the camera](procedural-3d/references/close-work.md)
 - [How to build foliage and eroded surfaces](procedural-3d/references/living-surfaces.md)
+- [Seeded conifer geometry with three detail levels](procedural-3d/references/conifer-study.md)
 - [Browser captures and matched comparisons](procedural-3d/references/browser-review.md) with an optional [Node script](procedural-3d/scripts/review.mjs)
 - [Workflow for a longer build](procedural-3d/HANDOFF.md)
 - [Visual review](procedural-3d/references/visual-feedback-loop.md) and [delivery](procedural-3d/checklists/final-delivery.md)
@@ -35,4 +36,4 @@ npm install --no-save --no-package-lock three playwright-core
 node --test tests/review.test.mjs
 ```
 
-The tests exercise successful capture, mismatched inputs, error handling, replay and the first study from the guide.
+The tests exercise capture, mismatched inputs, error handling, replay, geometry and the runnable studies in the guides.

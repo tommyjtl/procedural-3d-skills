@@ -19,7 +19,7 @@ if (new URLSearchParams(location.search).has("review")) {
       evaluateAt(spec.time)  // pose, camera, effect ages and focus
       drawFrame()             // include shadows and auxiliary passes
       return {
-        time: timeline.renderedTime, view: activeView.id,
+        time: timeline.renderedTime, view: activeView.id, revision: THREE.REVISION,
         eye: camera.position.toArray(), fov: camera.fov,
         calls: renderer.info.render.calls, triangles: renderer.info.render.triangles
       }
@@ -53,7 +53,7 @@ node skills/procedural-3d/scripts/review.mjs plan.json review/01
 node skills/procedural-3d/scripts/review.mjs plan.json review/02 review/01
 ```
 
-**Open** `sheet-1.jpg` and any following sheets, then `frame-*.png` or `crop-*.png` for close inspection. When a previous directory is supplied, each row pairs an earlier view on the left with the new one on the right. A new directory is required. Reframed shots can share a time but cannot prove a surface improvement. Compare actual camera receipts too. Use the previous directory even after a failed measurement if its matching frames were recorded. If measurements change but the image stays identical, identify whether you corrected a test, changed hidden geometry or failed to draw the new state. A test correction is distinct from a visible repair. Freeze the test and render a view that would reveal the fault.
+**Open** `sheet-1.jpg` and any following sheets, then `frame-*.png` or `crop-*.png` for close inspection. When a previous directory is supplied, each row pairs an earlier view on the left with the new one on the right. A new directory is required. Reframed shots can share a time but cannot prove a surface improvement. Compare actual camera receipts too. Keep the same renderer and library versions for controlled changes. The browser, GPU, engine revision, transforms and internal render size can each affect the comparison. Use the previous directory even after a failed measurement if its matching frames were recorded. If measurements change but the image stays identical, identify whether you corrected a test, changed hidden geometry or failed to draw the new state. A test correction is distinct from a visible repair. Freeze the test and render a view that would reveal the fault.
 
 For a wrapping timeline, set top-level `"loopSeconds": 12` for a 12-second loop. The tool then accepts a reported time of zero for a request at exactly 12. This checks equivalent phase. It cannot detect a discontinuity from 11.99 to zero. Inspect both sides of the seam.
 
