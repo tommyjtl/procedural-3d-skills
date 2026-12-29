@@ -13,7 +13,8 @@ const check = (ok, reason) => { if (!ok) throw Error(reason) }
 const pixel = n => Number.isInteger(n) && n > 0
 function validate(plan) {
   const { url, width, height, frames } = plan
-  const u = new URL(url)
+  check(Boolean(url)!==Boolean(plan.study),'Use either a local URL or a study module')
+  const u = new URL(url || 'http://localhost')
   check(['http:', 'https:'].includes(u.protocol) &&
     ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) && !u.username && !u.password,
     'Use a local preview URL without credentials')
@@ -163,7 +164,9 @@ async function run() {
         report.errors.push(msg.text().slice(0,1200))
     })
     page.on('pageerror',error=>report.errors.push(error.message))
-    await page.goto(url,{waitUntil:'load',timeout:90000})
+    const target = plan.study ? await (await import('./study.mjs')).mountStudy(page,plan,requireHere) : url
+    await page.goto(target,{waitUntil:'load',timeout:90000})
+    if (report.errors.length) throw Error(report.errors[0])
     await page.waitForFunction(()=>typeof window.__p3d?.frame==='function',null,{timeout:60000})
     await page.evaluate(()=>document.fonts.ready.then(()=>true))
     const tiles=[]
@@ -177,6 +180,17 @@ async function run() {
       const {detail,...stats} = await measure(board,png,spec.crop,prior?fs.readFileSync(prior):null)
       if (detail) fs.writeFileSync(file('crop-'+spec.id+'.png'),Buffer.from(detail,'base64'))
       if (stats.luma8.max-stats.luma8.min < 1) report.warnings.push('Nearly uniform '+stats.area+' for '+spec.id)
+      if (state.checks!==undefined) {
+        check(Array.isArray(state.checks),'Frame checks must be an array')
+        for (const c of state.checks) {
+          check(c && typeof c.name==='string' && c.name.trim() && Number.isFinite(c.value)
+            && (c.min!==undefined || c.max!==undefined)
+            && (c.min===undefined || Number.isFinite(c.min)) && (c.max===undefined || Number.isFinite(c.max)),
+          'Expected a named, finite measurement and a min or max for '+spec.id)
+          if (c.value < c.min || c.value > c.max)
+            report.errors.push(spec.id+' / '+c.name+' = '+c.value+' outside ['+(c.min??'-∞')+', '+(c.max??'∞')+']')
+        }
+      }
       report.frames.push({spec,state,sha256,...stats})
       if (!report.device) report.device = await page.evaluate(()=>{
         const canvas = [...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0]

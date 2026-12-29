@@ -2,6 +2,8 @@
 
 Use the project's existing capture tooling when it can freeze, reproduce and compare frames. Otherwise use [review.mjs](../scripts/review.mjs). It runs from the **scene project** with Node and that project's Playwright or playwright-core. An installed Chrome, Playwright Chromium or a local executable selected by `CHROME_PATH` works. If reading the pack via the web, get the script from the same revision, inspect it and keep it inside the project. No external service or API key is needed.
 
+For a new project without an app, start with a [one-file study](first-study.md). Both modes support the optional measured checks shown there.
+
 ## Expose a very small hook
 
 When a local review flag is set, stop the presentation loop, hide the interface immediately and expose `window.__p3d.frame(spec)` after the scene is ready. The hook must apply the entire requested state, including defaults, and draw once. Return plain data. Adapt these application functions to the project.

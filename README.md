@@ -17,6 +17,7 @@ Replace `{scene}` with the subject and action. Include the runtime, duration, es
 Copy the complete `procedural-3d/` folder into the project's `skills/` directory and replace the URL with `./skills/procedural-3d/SKILL.md`. Agents reading this repository should start at [SKILL.md](procedural-3d/SKILL.md) and follow references as needed. The skill has no mandatory external services. If available, a reference search can resolve an unfamiliar construction detail. Keep fetched material out of code-generated scenes.
 
 - [First prompt and resume prompt](procedural-3d/prompts/start.md)
+- [Get a first render without a server](procedural-3d/references/first-study.md)
 - [How to design a part for the camera](procedural-3d/references/close-work.md)
 - [How to build foliage and eroded surfaces](procedural-3d/references/living-surfaces.md)
 - [Browser captures and matched comparisons](procedural-3d/references/browser-review.md) with an optional [Node script](procedural-3d/scripts/review.mjs)
