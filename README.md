@@ -12,9 +12,19 @@ Use the procedural-3d skill throughout development. Work exclusively within this
 
 Replace `{scene}` with the subject and action. Include the runtime, duration, essential view or asset restrictions when they matter. A static asset needs no film brief.
 
-## Using a local copy
+## Start here
 
-Copy the complete `procedural-3d/` folder into the project's `skills/` directory and replace the URL with `./skills/procedural-3d/SKILL.md`. Agents reading this repository should start at [SKILL.md](procedural-3d/SKILL.md) and follow references as needed. For the optional studies, keep `scripts/` and `lib/` together in the skill folder. An agent working from the URL can clone the repository into an unused subfolder of the current project and use that copy. The skill has no mandatory external services. If available, a reference search can resolve an unfamiliar construction detail. Keep fetched material out of code-generated scenes.
+Read [SKILL.md](procedural-3d/SKILL.md) first. Open each reference when the problem comes up. For a local copy, put the complete `procedural-3d/` folder under `skills/` in the project and replace the URL with `./skills/procedural-3d/SKILL.md`.
+
+If you have only the URL, you can put a fresh copy in an unused directory inside the project.
+
+```sh
+git clone --depth 1 https://github.com/tommyjtl/procedural-3d-skills.git .procedural-3d-skills
+```
+
+The entry point is now `.procedural-3d-skills/procedural-3d/SKILL.md`. Adjust example paths to match. Keep `scripts/` and `lib/` with the guide. A web search can resolve an unfamiliar construction detail, but the skill works without a search service. To judge the art, the agent or a reviewer needs to see the rendered images.
+
+## Guides and tools
 
 - [First prompt and resume prompt](procedural-3d/prompts/start.md)
 - [Get a first render without a server](procedural-3d/references/first-study.md)
@@ -28,7 +38,7 @@ Copy the complete `procedural-3d/` folder into the project's `skills/` directory
 - [An art direction pass for a working scene](procedural-3d/prompts/second-look.md)
 - [Visual review](procedural-3d/references/visual-feedback-loop.md) and [delivery](procedural-3d/checklists/final-delivery.md)
 
-Inspect the results at the intended display size. The tool detects replay differences, stale receipts and browser errors. It cannot decide whether an image is convincing.
+Inspect the results at the intended display size. The capture tool detects replay differences, stale receipts and browser errors. It cannot decide whether an image is convincing.
 
 ## Check the capture tools
 

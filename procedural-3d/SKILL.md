@@ -5,7 +5,9 @@ description: Create, art-direct and refine original procedural 3D assets, enviro
 
 # Procedural 3D
 
-Build the work and judge the rendered result. Treat the user's brief, chosen medium and constraints as authoritative. For an open brief choose an original design, a coherent visual style and a useful way to view it. For a procedural brief generate the visible assets in code. Keep references out of the runtime. Keep all work, including temporary studies and diagnostics, inside the project. Manage only processes you launched and use their exact handles or PIDs. Never seek an existing solution to this brief.
+Build the requested work and judge it in the intended medium. For an open brief choose an original design and a useful way to view it. Generate procedural assets in code. Use references only to understand construction. Never look up an existing solution to the brief.
+
+Keep all work, including temporary studies, in the project. Stop only processes you launched, by exact handle or PID. When reading from GitHub, get the complete skill folder inside the project before running a helper. Keep its relative paths intact.
 
 ## First checkpoint
 
@@ -13,14 +15,14 @@ Name the one thing the viewer must see happening, the scale cue and the mood. Ch
 
 **Make the first working code a small render. Open it before building the rest of the scene.** Get the important shape, its support, a depth cue and a light on screen. Try two eye positions at similar subject size. Decide what to fix from those images. Save the settings and a sentence about what changed. Do this before long material libraries, world generation, interface styling or delivery work.
 
-- Starting a Three.js project from zero? Use the [one-file study](references/first-study.md) to do this in a single module without a server. If the project renders already, use [the browser tool](references/browser-review.md) or equivalent. Other runtimes can use native captures.
+- Starting a Three.js project from zero? Start with the [one-file study](references/first-study.md). If the project renders already, use [the browser tool](references/browser-review.md) or equivalent. Other runtimes can use native captures.
 - For natural forms, read [living surfaces](references/living-surfaces.md) before multiplying a prototype. For evergreen forests, try the [seeded branch generator](references/conifer-study.md) or build an equivalent forked silhouette. Inspect a low angle through the branches.
-- For a real asset, name an uncertain construction relationship that affects the shot. If permitted search is available, resolve it with a targeted reference query before committing to the geometry. See [reference research](references/research.md). If the relationship is clear or search is unavailable, proceed with the study.
-- For a film, sketch what changes on screen during each shot. For a single asset, plan how the profile should change as it turns. Use the [handoff](HANDOFF.md) for longer work.
+- For a real asset, name an uncertain construction relationship that affects the shot. If the answer matters and search is permitted, use a [targeted query](references/research.md). Otherwise proceed with a stated assumption.
+- For a film, sketch what changes on screen during each shot. Spend the time on the film before designing the controls. For a single asset, plan how the profile should change as it turns. Use the [handoff](HANDOFF.md) for longer work.
 
 ## Work from images
 
-- **Finish a representative part.** Read [building for the lens](references/close-work.md). At the nearest actual crop, build one complete join or organic cluster. Show how loads transfer, what overlaps, what is open and where the material changes. View it from the back and in grazing light. Check a physical relationship on the posed geometry where possible. A dimension copied from the design cannot detect a misplaced part. Correct the shape before repeating it.
+- **Finish a representative part.** Read [building for the lens](references/close-work.md). At the nearest actual crop, build one complete join or organic cluster. Show how loads transfer, what overlaps, what is open and where the material changes. View it from the back and in grazing light. Measure contact and clearance on the placed parts. A dimension copied from the design cannot detect a misplaced part. Correct the shape before repeating it.
 - **Integrate.** Build out the world. Stage a specific sign of use or life where it can be seen. Connect the lighting, materials and effects to conditions in the scene. Watch the action with everything enabled. Does the designed detail survive the final angle, focus, distance, light and motion?
 - **At first complete playback, open [A second look](prompts/second-look.md) and carry out the pass.** Compare the best frame, weakest moment and a close crop. Identify an omission even if every item in the brief is already in the code. Use [the review method](references/visual-feedback-loop.md) to reproduce the failure.
 - **Repair and compare.** For the most damaging issue predict a visible change, save the source and baseline, change one cause and recapture the same state plus a view to protect. Open both. Keep the better result. Repeat for obvious failures, including holes, intersections, unlit forms, generic repeated shapes and unreadable action. Revisit a polished shot after adding effects. An invisible improvement merits a different shot or a cheaper implementation.
