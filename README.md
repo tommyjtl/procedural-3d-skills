@@ -14,7 +14,7 @@ Replace `{scene}` with the subject and action. Include the runtime, duration, es
 
 ## Using a local copy
 
-Copy the complete `procedural-3d/` folder into the project's `skills/` directory and replace the URL with `./skills/procedural-3d/SKILL.md`. Agents reading this repository should start at [SKILL.md](procedural-3d/SKILL.md) and follow references as needed. The skill has no mandatory external services. If available, a reference search can resolve an unfamiliar construction detail. Keep fetched material out of code-generated scenes.
+Copy the complete `procedural-3d/` folder into the project's `skills/` directory and replace the URL with `./skills/procedural-3d/SKILL.md`. Agents reading this repository should start at [SKILL.md](procedural-3d/SKILL.md) and follow references as needed. For the optional local scripts, keep both files in `procedural-3d/scripts/` together. An agent working from the URL can clone the repository into an unused subfolder of the current project and use that copy. The skill has no mandatory external services. If available, a reference search can resolve an unfamiliar construction detail. Keep fetched material out of code-generated scenes.
 
 - [First prompt and resume prompt](procedural-3d/prompts/start.md)
 - [Get a first render without a server](procedural-3d/references/first-study.md)
@@ -25,3 +25,14 @@ Copy the complete `procedural-3d/` folder into the project's `skills/` directory
 - [Visual review](procedural-3d/references/visual-feedback-loop.md) and [delivery](procedural-3d/checklists/final-delivery.md)
 
 Inspect the results at the intended display size. The tool detects replay differences, stale receipts and browser errors. It cannot decide whether an image is convincing.
+
+## Check the capture tools
+
+For contributors, the browser tests use Node, Three.js, Playwright Core and local Chrome. Run from the repository root. Set `CHROME_PATH` if Chrome is installed at a custom path.
+
+```sh
+npm install --no-save --no-package-lock three playwright-core
+node --test tests/review.test.mjs
+```
+
+The tests exercise successful capture, mismatched inputs, error handling, replay and the first study from the guide.

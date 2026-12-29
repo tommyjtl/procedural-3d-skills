@@ -20,6 +20,9 @@ function validate(plan) {
     'Use a local preview URL without credentials')
   check(pixel(width) && pixel(height), 'Use positive integer width and height')
   check(Array.isArray(frames) && frames.length, 'Include at least one frame')
+  if (plan.loopSeconds !== undefined)
+    check(Number.isFinite(plan.loopSeconds) && plan.loopSeconds>0,'Use a positive loop period')
+  if (plan.strictReplay) check(plan.replay!==false,'Strict replay needs replay enabled')
   const ids = new Set()
   for (const f of frames) {
     check(typeof f.id === 'string' && /^[\w-]+$/.test(f.id) && !ids.has(f.id.toLowerCase()),
@@ -44,17 +47,19 @@ function launchOptions(chromium) {
   }
 }
 
-async function inspect(page, f) {
-  const state = await page.evaluate(async spec => {
+async function inspect(page, f, loopSeconds) {
+  const state = await page.evaluate(async ({spec,period}) => {
     const got = await Promise.race([
       window.__p3d.frame(spec),
       new Promise((_, reject) => setTimeout(() => reject(Error('Frame timed out')), 60000))
     ])
-    if (!got || got.view !== spec.view || !Number.isFinite(got.time) || Math.abs(got.time - spec.time) > 1e-5)
+    const dt = Math.abs(got?.time - spec.time)
+    const offset = period ? Math.abs(dt - period * Math.round(dt / period)) : dt
+    if (!got || got.view !== spec.view || !Number.isFinite(got.time) || offset > 1e-5)
       throw Error('Stale or missing frame receipt for ' + spec.id + '. Return the rendered time and view.')
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     return got
-  }, f)
+  }, {spec:f,period:loopSeconds})
   const png = await page.screenshot({ type: 'png', scale: 'css', caret: 'hide' })
   return { png, state, sha256: createHash('sha256').update(png).digest('hex') }
 }
@@ -82,12 +87,14 @@ async function measure(board, image, crop, prior) {
     const current = pixels(img)
     const detail = bounds ? canvas.toDataURL('image/png').split(',')[1] : null
     const other = before ? pixels(await decode(before)) : null
-    let min=255,max=0,sum=0,diff=0,peak=0,changed=0
+    let min=255,max=0,sum=0,diff=0,peak=0,changed=0,low=0,high=0
     for (let i=0;i<current.length;i+=4) {
       const v=(54*current[i]+183*current[i+1]+19*current[i+2])/256
       min=Math.min(min,v)
       max=Math.max(max,v)
       sum+=v
+      if (v<8) low++
+      if (v>247) high++
       if (other) {
         const e=Math.max(Math.abs(current[i]-other[i]),Math.abs(current[i+1]-other[i+1]),Math.abs(current[i+2]-other[i+2]))
         if (e>0) changed++
@@ -97,7 +104,7 @@ async function measure(board, image, crop, prior) {
     }
     return {
       detail, area: bounds ? 'crop' : 'frame',
-      luma8: { min, mean: sum/(w*h), max },
+      luma8: { min, mean: sum/(w*h), max, below8:low/(w*h), above247:high/(w*h) },
       change: other ? { pixels: changed, peak, meanMaxChannel: diff/(w*h) } : null
     }
   }, { data:image.toString('base64'), bounds:crop, before:prior?.toString('base64') })
@@ -154,12 +161,18 @@ async function run() {
   fs.mkdirSync(destination) // never overwrite a review
   const file = name => path.join(destination,name)
   const browser = await chromium.launch(launchOptions(chromium))
-  const report = { width,height,browser:browser.version(),frames:[],errors:[],warnings:[] }
+  const report = { width,height,loopSeconds:plan.loopSeconds,browser:browser.version(),frames:[],errors:[],warnings:[] }
+  const tiles=[]
+  let board
   const save = () => fs.writeFileSync(file('manifest.json'),JSON.stringify(report,null,2))
   try {
     const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1})
-    const board = await browser.newPage({deviceScaleFactor:1})
+    board = await browser.newPage({deviceScaleFactor:1})
     page.on('console', msg => {
+      if (msg.type()==='error' && msg.location().url?.endsWith('/favicon.ico') && msg.text().includes('404')) {
+        report.warnings.push('Preview favicon is missing')
+        return
+      }
       if (msg.type()==='error' || /shader error|validate_status false|context lost/i.test(msg.text()))
         report.errors.push(msg.text().slice(0,1200))
     })
@@ -167,11 +180,13 @@ async function run() {
     const target = plan.study ? await (await import('./study.mjs')).mountStudy(page,plan,requireHere) : url
     await page.goto(target,{waitUntil:'load',timeout:90000})
     if (report.errors.length) throw Error(report.errors[0])
-    await page.waitForFunction(()=>typeof window.__p3d?.frame==='function',null,{timeout:60000})
+    await Promise.race([
+      page.waitForFunction(()=>typeof window.__p3d?.frame==='function',null,{timeout:60000}),
+      new Promise((_,reject)=>page.once('pageerror',reject))
+    ])
     await page.evaluate(()=>document.fonts.ready.then(()=>true))
-    const tiles=[]
     for (const spec of frames) {
-      const {png,state,sha256} = await inspect(page,spec)
+      const {png,state,sha256} = await inspect(page,spec,plan.loopSeconds)
       const name = 'frame-'+spec.id+'.png'
       fs.writeFileSync(file(name),png)
       const prior = previous && path.join(previous,name)
@@ -180,6 +195,15 @@ async function run() {
       const {detail,...stats} = await measure(board,png,spec.crop,prior?fs.readFileSync(prior):null)
       if (detail) fs.writeFileSync(file('crop-'+spec.id+'.png'),Buffer.from(detail,'base64'))
       if (stats.luma8.max-stats.luma8.min < 1) report.warnings.push('Nearly uniform '+stats.area+' for '+spec.id)
+      if (prior) {
+        const before=prev.frames.find(o=>o.spec.id===spec.id)
+        const old=before.state
+        if (before.sha256===sha256 && !same(old?.checks,state.checks))
+          report.warnings.push(spec.id+' changed measurements with an identical image. Verify the landmarks and inspect a revealing view before claiming a visible fix.')
+        const different=['eye','aim','target','orientation','fov','seed','quality','buffer'].filter(k=>
+          old?.[k]!==undefined && state[k]!==undefined && !same(old[k],state[k]))
+        if (different.length) report.warnings.push(spec.id+' changed '+different.join(', ')+'. Check comparability.')
+      }
       if (state.checks!==undefined) {
         check(Array.isArray(state.checks),'Frame checks must be an array')
         for (const c of state.checks) {
@@ -192,18 +216,31 @@ async function run() {
         }
       }
       report.frames.push({spec,state,sha256,...stats})
-      if (!report.device) report.device = await page.evaluate(()=>{
-        const canvas = [...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0]
-        if (!canvas) return {renderer:'unknown'}
-        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl')
-        const ext = gl?.getExtension('WEBGL_debug_renderer_info')
-        return {buffer:[canvas.width,canvas.height],renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'}
-      })
+      if (!report.device) {
+        report.device = await page.evaluate(()=>{
+          const canvas = [...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0]
+          if (!canvas) return {renderer:'unknown'}
+          let gl
+          try { gl = canvas.getContext('webgl2') || canvas.getContext('webgl') } catch { /* transferred to a worker */ }
+          const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+          return {
+            buffer: [gl?.drawingBufferWidth ?? canvas.width,gl?.drawingBufferHeight ?? canvas.height],
+            display: [canvas.clientWidth,canvas.clientHeight],
+            renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown'
+          }
+        })
+        const {buffer,display}=report.device
+        if (buffer?.some((n,i)=>n+1<display[i])) {
+          const warning='Canvas '+buffer.join('×')+' is stretched to '+display.join('×')+'. Check renderer sizing or confirm deliberate scaling.'
+          report.warnings.push(warning)
+          console.warn(warning)
+        }
+      }
       save()
     }
     if (plan.replay!==false) {
       const first = frames[0]
-      const {png,sha256} = await inspect(page,first)
+      const {png,sha256} = await inspect(page,first,plan.loopSeconds)
       const {change} = await measure(board,png,null,fs.readFileSync(file('frame-'+first.id+'.png')))
       report.replay = {id:first.id,sha256,...change}
       if (change.pixels) {
@@ -216,11 +253,19 @@ async function run() {
     console.log(JSON.stringify({device:report.device,replay:report.replay,warnings:report.warnings,errors:report.errors}))
     if (report.errors.length) process.exitCode = 1
   } catch (e) {
-    report.errors.push(e.message)
+    if (board && tiles.length) {
+      try { await contact(board,destination,tiles,!!previous,width/height) }
+      catch (sheetError) { report.warnings.push('Partial sheet unavailable: '+sheetError.message) }
+    }
+    if (!report.errors.includes(e.message)) report.errors.push(e.message)
     throw e
   } finally {
     save()
     await browser.close()
   }
 }
-await run()
+if (planFile==='--help' || planFile==='-h') {
+  console.log('node review.mjs plan.json new-directory [previous-directory]\nRun from the scene project. See references/browser-review.md and references/first-study.md.')
+} else {
+  await run()
+}
