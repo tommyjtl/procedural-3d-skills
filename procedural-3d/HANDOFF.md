@@ -1,6 +1,6 @@
 # Start here
 
-Give the agent the creative brief and the short prompt in `prompts/start.md`. All paths here are relative to the folder containing `SKILL.md`. No skill manager is required. Choose an original subject, proportions, palette and motion. The guide supplies a method.
+Start with the [short prompt](prompts/start.md) and the [skill](SKILL.md). Paths here are relative to this folder. No skill manager is required. Choose an original subject, proportions, palette and motion. The guide supplies a method.
 
 ## Tools to arrange
 

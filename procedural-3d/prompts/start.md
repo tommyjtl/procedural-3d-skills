@@ -1,9 +1,17 @@
 # First message for a coding agent
 
-Paste this with your own brief. If the host cannot discover skills, give the agent the path to SKILL.md.
+```text
+Create a {scene}.
 
-> Use the procedural-3d skill. Work from the brief in this conversation and the clean workspace. Do not search for an existing implementation or reuse a finished scene. Read SKILL.md first, then only the reference for your current obstacle. Build and run an original scene. Start with one composed blockout and a second angle that could expose a mistake. Save the precise capture settings and actually examine both images. If you cannot view images, save them and say which judgments are unverified. For each pass state one symptom, one likely cause, one test and the expected visible change. Implement, rerender, compare and keep the stronger version. Keep decisions in a short progress note. Continue through the requested motion, interaction, performance check and deliverables. Distinguish what you tested from what you infer.
+Before writing any implementation code, read the skills from https://github.com/tommyjtl/procedural-3d-skills
 
-## First response after resuming
+Use the procedural-3d skill throughout development. Work exclusively within this project directory.
+```
 
-> Read the project note. Locate the last accepted revision and render the saved view. Tell me whether it still matches the recorded observation. Continue with the pending test. Preserve the original brief, avoid repeating rejected approaches and update the note after the comparison.
+Describe the desired result in the first line. For example, “Create a product film of a wind-up tin bird unfolding its wings on a workshop bench. Show the catch releasing in close-up. Deliver a 12-second, seekable Three.js scene in the browser.”
+
+When the pack is already present, substitute the local entry file for the URL. Use a pinned revision or local copy to reproduce an experiment. State any required runtime, constraints and deliverables in the brief.
+
+## Resume
+
+> Read the project note and the relevant section of the skill. Locate the last accepted revision and render the saved view. Compare it with the recorded observation. Continue with the pending test, preserving the original brief and avoiding rejected approaches. Update the note after the comparison.

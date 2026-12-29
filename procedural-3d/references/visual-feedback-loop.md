@@ -2,6 +2,8 @@
 
 Use the smallest review that can reject a bad edit. Expand coverage at milestones. Keep the brief, reversible source checkpoint and images together in the new project's own review area.
 
+For browser work the [capture guide and script](browser-review.md) implement this workflow with a small scene hook.
+
 ## 1. Make a frame reproducible
 
 Provide a development control surface for readiness, absolute time, pause, seed, view, lens, environment, quality, UI visibility, explicit draw and stats. A command line, URL or in-process test fixture works. Freeze camera smoothing, random jitter, exposure adaptation and simulation during comparisons, or reset and advance them from a declared starting state.
