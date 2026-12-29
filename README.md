@@ -24,6 +24,7 @@ Copy the complete `procedural-3d/` folder into the project's `skills/` directory
 - [Seeded conifer geometry with three detail levels](procedural-3d/references/conifer-study.md)
 - [Browser captures and matched comparisons](procedural-3d/references/browser-review.md) with an optional [Node script](procedural-3d/scripts/review.mjs)
 - [Workflow for a longer build](procedural-3d/HANDOFF.md)
+- [An art direction pass for a working scene](procedural-3d/prompts/second-look.md)
 - [Visual review](procedural-3d/references/visual-feedback-loop.md) and [delivery](procedural-3d/checklists/final-delivery.md)
 
 Inspect the results at the intended display size. The tool detects replay differences, stale receipts and browser errors. It cannot decide whether an image is convincing.
