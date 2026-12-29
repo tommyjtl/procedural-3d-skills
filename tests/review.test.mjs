@@ -332,3 +332,52 @@ test('find invalid indices, truncated UVs and instance capacity on the built sce
   mesh.material.dispose()
   mesh.dispose()
 })
+
+test('placed contact distinguishes rolling, skidding, reversed and stationary wheels', async () => {
+  const T = await import('three')
+  const { contactMotion } = await import('../procedural-3d/lib/contact.mjs')
+  const check = (speed, factor, yaw, belt = 0) => {
+    const group = new T.Group()
+    const wheel = new T.Group()
+    group.add(wheel)
+    group.rotation.y = yaw
+    group.position.set(-4, 0, 0.9)
+    const radius = 0.77
+    const dt = 0.0001
+    function pose(time) {
+      wheel.position.set(time * speed, radius, 0)
+      wheel.rotation.z = 0.78 - (time * (speed - belt) * factor) / radius
+      wheel.updateWorldMatrix(true, false)
+      return wheel.matrixWorld.clone()
+    }
+    const before = pose(0.8 - dt),
+      at = pose(0.8),
+      after = pose(0.8 + dt)
+    const normal = new T.Vector3(0, 4, 0)
+    const point = new T.Vector3().setFromMatrixPosition(at)
+    point.y = 0
+    const surfaceVelocity = new T.Vector3(belt, 0, 0).applyQuaternion(group.quaternion)
+    const args = { before, at, after, dt, point, normal, surfaceVelocity }
+    const saved = at.clone()
+    const r = contactMotion(T, args)
+    assert.ok(at.equals(saved) && normal.y === 4 && point.y === 0)
+    assert.ok(Math.abs(r.normalSpeed) < 1e-7)
+    assert.ok(Math.abs(r.slipSpeed - Math.abs((speed - belt) * (1 - factor))) < 1e-5)
+    for (const bad of [
+      { dt: 0 },
+      { normal: new T.Vector3() },
+      { at: new T.Matrix4().makeScale(1, 0, 1) },
+    ])
+      assert.throws(() => contactMotion(T, { ...args, ...bad }))
+    return r.alongTravel
+  }
+  for (const yaw of [0, Math.PI / 2, 1.08]) {
+    for (const speed of [5.4, -7.2]) {
+      assert.ok(Math.abs(check(speed, 1, yaw)) < 1e-6)
+      assert.ok(Math.abs(check(speed, 0, yaw) - 1) < 1e-6)
+      assert.ok(Math.abs(check(speed, -1, yaw) - 2) < 1e-6)
+      assert.ok(Math.abs(check(speed, 1, yaw, 1.7)) < 1e-6)
+    }
+  }
+  assert.equal(check(0, 0, 0), null)
+})

@@ -16,6 +16,38 @@ Pick the independent coordinates first. For a crane those could be base angle, b
 
 For varying speed, use an analytic integral or a cumulative time-to-distance table. For a two-support body sample the contact path at the front and rear, align the body with their chord, and align swiveling supports with their own tangents. If rigid spacing matters, solve for the rear path distance that preserves the chord length. A fixed arc offset shortens the chord in bends.
 
+## Test the moving contact
+
+A wheel going the wrong way can return to the right orientation after a full turn. Measure the velocity of one point where the moving surface meets its support. On a stationary rail, a rolling tread is briefly still at the bottom. The center moves at vehicle speed. A reversed tread slides at about twice that speed.
+
+Use [contact.mjs](../lib/contact.mjs) with the **placed transforms** of the rigid part. In a [study](first-study.md) use the import below. In an application copy the helper and use the actual relative path. For a vertical wheel on a level track, with the wheel origin at the axle, Y up and measurements in world units, try this in an isolated check.
+
+```js
+import { contactMotion } from 'procedural-3d/contact.mjs'
+
+function measure(T, wheel, pose, time, rollingRadius) {
+  const dt = 0.0001
+  const sample = t => {
+    pose(t)
+    wheel.updateWorldMatrix(true, false)
+    return wheel.matrixWorld.clone()
+  }
+  const before = sample(time - dt)
+  const after = sample(time + dt)
+  const at = sample(time)
+  const normal = new T.Vector3(0, 1, 0)
+  const point = new T.Vector3().setFromMatrixPosition(at)
+    .addScaledVector(normal, -rollingRadius)
+  return contactMotion(T, { before, at, after, dt, point, normal })
+}
+```
+
+Use the rolling radius at the support, excluding any flange. For another rigid part, supply its actual contact point and surface normal in world space. The helper maps that point into the part at the middle pose and follows the **same material point** to both neighboring poses. For a moving support pass its local surface velocity in world axes as `surfaceVelocity`.
+
+- `slipSpeed` is the relative speed in the contact plane. `normalSpeed` measures separation along the supplied normal. Both use distance per second.
+- `alongTravel` projects slip onto the tangential travel of the object origin and divides by that travel speed. For a wheel, expect about 0 for rolling, 1 for a locked wheel skidding, and 2 for a reversed spin. It is null if the origin has negligible relative speed. Inspect `slipSpeed` for sideways sliding too.
+- Sample within a continuous move and halve the step to check convergence. Use a time step small compared with a revolution. Avoid cuts and discontinuities. A rigid transform omits tire deformation and shader motion. Test surface contact distance separately. A low speed alone cannot detect a hovering object.
+
 ## The solver passes while the mechanism looks impossible
 
 A rigid constraint can hold perfectly when two solid parts intersect. Compare adjacent envelopes with flanges and projecting hardware included. Check side offsets, attachments, the contact plane and stroke limits. Sweep the full operating range, then inspect the closest approach in a side and end view. On curved paths test rigid wheelbases separately from the centerline. Derive your test points from the placed meshes or their independent transforms. [An instrumented study](first-study.md) shows how to test a relationship and verify that the test can fail.

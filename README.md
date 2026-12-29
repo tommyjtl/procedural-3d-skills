@@ -32,6 +32,7 @@ The entry point is now `.procedural-3d-skills/procedural-3d/SKILL.md`. Adjust ex
 - [How to build foliage and eroded surfaces](procedural-3d/references/living-surfaces.md)
 - [Check a generated mesh for invalid buffers](procedural-3d/references/common-failures.md#an-entire-population-or-layer-fails-to-draw)
 - [Camera visibility and occlusion checks](procedural-3d/references/sightlines.md)
+- [Measure sliding at a moving contact](procedural-3d/references/mechanical-animation.md#test-the-moving-contact)
 - [Visible area per mesh and instance](procedural-3d/references/screen-coverage.md)
 - [Seeded conifer geometry with three detail levels](procedural-3d/references/conifer-study.md)
 - [Browser captures and matched comparisons](procedural-3d/references/browser-review.md) with an optional [Node script](procedural-3d/scripts/review.mjs)
