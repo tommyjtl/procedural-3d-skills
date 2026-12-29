@@ -16,6 +16,10 @@ Pick the independent coordinates first. For a crane those could be base angle, b
 
 For varying speed, use an analytic integral or a cumulative time-to-distance table. For a two-support body sample the contact path at the front and rear, align the body with their chord, and align swiveling supports with their own tangents. If rigid spacing matters, solve for the rear path distance that preserves the chord length. A fixed arc offset shortens the chord in bends.
 
+## The solver passes while the mechanism looks impossible
+
+A rigid constraint can hold perfectly when two solid parts intersect. Compare adjacent envelopes with flanges and projecting hardware included. Check side offsets, attachments, the contact plane and stroke limits. Sweep the full operating range, then inspect the closest approach in a side and end view. On curved paths test rigid wheelbases separately from the centerline. Derive your test points from the placed meshes or their independent transforms. [An instrumented study](first-study.md) shows how to test a relationship and verify that the test can fail.
+
 ## A rod detaches or changes length during the stroke
 
 |Aspect|Guidance|

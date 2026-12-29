@@ -22,6 +22,30 @@ const sky=new THREE.HemisphereLight(0xebf3ff,0x847268,1.45)
 const key=new THREE.DirectionalLight(0xffe2ba,2.25)
 key.position.set(-4,6,3)
 scene.add(sky,key)
+// PBR metals need a broad source to reflect even when direct lights miss.
+const studio=new THREE.Scene()
+studio.background=new THREE.Color(.13,.15,.18)
+const panel=new THREE.PlaneGeometry()
+function softbox(x,y,z,width,height,intensity) {
+  const material=new THREE.MeshBasicMaterial({color:new THREE.Color(intensity,intensity,intensity)})
+  const light=new THREE.Mesh(panel,material)
+  light.position.set(x,y,z)
+  light.scale.set(width,height,1)
+  light.lookAt(0,0,0)
+  studio.add(light)
+}
+softbox(-3.5,3,2,3,6,5.5)
+softbox(3,1,3,1.3,5,3.8)
+softbox(1,4,-3,5,1.5,6)
+softbox(-1,-2,4,5,1.8,.7)
+const pmrem=new THREE.PMREMGenerator(renderer)
+const reflection=pmrem.fromScene(studio,0.03,0.1,30)
+scene.environment=reflection.texture
+scene.environmentIntensity=.65
+pmrem.dispose()
+for(const obj of studio.children) obj.material.dispose()
+panel.dispose()
+const clay=new THREE.MeshStandardMaterial({color:0x898783,roughness:.82})
 const update = await build({THREE,scene,camera,renderer,key,sky})
 window.__p3d={
   async frame(spec) {
@@ -31,7 +55,9 @@ window.__p3d={
     camera.lookAt(...spec.aim)
     camera.updateProjectionMatrix()
     const measurements=typeof update==='function' ? await update(spec) : {}
-    renderer.render(scene,camera)
+    const saved=scene.overrideMaterial
+    if (spec.clay) scene.overrideMaterial=clay
+    try { renderer.render(scene,camera) } finally { scene.overrideMaterial=saved }
     return {time:spec.time,view:spec.view,eye:camera.position.toArray(),
       orientation:camera.quaternion.toArray(),fov:camera.fov,
       calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,...measurements}

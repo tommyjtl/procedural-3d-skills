@@ -28,7 +28,7 @@ if (new URLSearchParams(location.search).has("review")) {
 }
 ```
 
-Report the time and view actually drawn. Returning the inputs blindly defeats stale-frame detection. For a fixed-step engine request representable timestamps. Add resolved seed, buffer size, view matrices, world-space joint residuals or projected landmarks to the receipt as needed. For multiple passes, reset the render counters once at frame start and sum all submissions. Keep controls disconnected from wall time while capturing.
+Report the time and view actually drawn. In capture mode remove the loader and hide all overlays without fades, including after user inactivity. Check the first image for residual text or controls. Returning the inputs blindly defeats stale-frame detection. For a fixed-step engine request representable timestamps. Add resolved seed, buffer size, view matrices, world-space joint residuals or projected landmarks to the receipt as needed. For multiple passes, reset the render counters once at frame start and sum all submissions. Keep controls disconnected from wall time while capturing.
 
 ## Record comparable states
 

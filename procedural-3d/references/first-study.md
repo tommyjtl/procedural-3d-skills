@@ -1,6 +1,6 @@
 # Get a difficult view on screen first
 
-When a browser project has no renderer yet, use the study mode of [review.mjs](../scripts/review.mjs) with [study.mjs](../scripts/study.mjs). It runs a single project module in Chromium through Playwright's in-memory request handler. It uses the project's Three.js, a perspective camera, a sky light and a directional light. You design every shape. This is a quick way to compare two compositions before writing the rest of an app.
+When a browser project has no renderer yet, use the study mode of [review.mjs](../scripts/review.mjs) with [study.mjs](../scripts/study.mjs). It runs a single project module in Chromium through Playwright's in-memory request handler. It uses the project's Three.js, a perspective camera, a sky light, a directional light and a procedural studio reflection so polished surfaces have something to reflect. Set `scene.environment = null` to disable the studio. Add `"clay": true` to a frame to inspect ordinary opaque meshes in one matte material. Skip this override on transparency, displacement shaders and other materials that define the shape. You design every shape. This is a quick way to compare two compositions before writing the rest of an app.
 
 From the project directory, use installed `three` and `playwright-core` or `playwright`. Set `CHROME_PATH` if local Chrome or Playwright Chromium cannot be found. Keep both scripts together. If your project already renders, use the [browser workflow](browser-review.md) directly.
 
@@ -53,7 +53,19 @@ Open `review/study-01/sheet-1.jpg`. Find an accidental tangent, wrong proportion
 
 ## Measure a relationship that a flattering image might hide
 
-Either mode accepts a `checks` array on each frame receipt. Supply a nonempty name, a finite number and at least one inclusive bound (`min`, `max` or both). A failed bound exits nonzero after saving the evidence. The value is your measurement. The script does not infer contact from pixels.
+Either mode accepts a `checks` array on each frame receipt. Supply a nonempty name, a finite number and at least one inclusive bound (`min`, `max` or both). A failed bound exits nonzero after saving the evidence. Measure the built object. Avoid checks that simply echo the constants you chose. Move one part off its seat in a temporary diagnostic, confirm the test fails and restore the pose. A check that still passes cannot prove the attachment. The script does not infer contact from pixels.
+
+For example, parent small empty `Object3D` landmarks to two independently driven parts at the points that should meet. After posing, update the matrices of both parts. Never derive both test points from the same solver output.
+
+```js
+scene.updateMatrixWorld(true)
+const p = pinOnArm.getWorldPosition(new T.Vector3())
+const q = bearingOnFrame.getWorldPosition(new T.Vector3())
+const gap = p.distanceTo(q)
+return { checks: [{ name: "joint residual (m)", value: gap, max: toleranceInMetres }] }
+```
+
+Use the physically constrained axes. A slider is allowed to travel along its guide. Test side drift and travel limits separately. Check for intersections as well as alignment. Two perfectly synchronized parts can still occupy the same volume.
 
 - Measure a rod endpoint from the rendered transform and compare it to its intended socket in world space. Measure the maximum error over a full turn, including the independently moving second end.
 - For neighboring wheels in the same plane, subtract the **two outer radii with flanges** from the axle spacing. A zero gap can still read as a tangent. Check actual rail contact and the projection in the filmed shot as separate conditions.

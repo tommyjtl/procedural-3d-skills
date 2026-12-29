@@ -5,7 +5,7 @@ description: Create, art-direct and refine original procedural 3D assets, enviro
 
 # Procedural 3D
 
-Build the work and judge the rendered result. Treat the user's brief, chosen medium and constraints as authoritative. For an open brief choose an original design, a coherent visual style and a useful way to view it. For a procedural brief generate the visible assets in code. Keep references out of the runtime. Work inside the project. Never seek an existing solution to this brief.
+Build the work and judge the rendered result. Treat the user's brief, chosen medium and constraints as authoritative. For an open brief choose an original design, a coherent visual style and a useful way to view it. For a procedural brief generate the visible assets in code. Keep references out of the runtime. Work inside the project. Manage only processes you launched and use their exact handles or PIDs. Never seek an existing solution to this brief.
 
 ## First checkpoint
 
@@ -19,7 +19,7 @@ Name the one thing the viewer must see happening, the scale cue and the mood. Ch
 
 ## Work from images
 
-- **Finish a representative part.** Read [building for the lens](references/close-work.md). At the nearest actual crop, build one complete join or [organic cluster](references/living-surfaces.md). Show how loads transfer, what overlaps, what is open and where the material changes. View it from the back and in grazing light. Check one actual physical relationship numerically where possible. Correct the shape before repeating it.
+- **Finish a representative part.** Read [building for the lens](references/close-work.md). At the nearest actual crop, build one complete join or [organic cluster](references/living-surfaces.md). Show how loads transfer, what overlaps, what is open and where the material changes. View it from the back and in grazing light. Check a physical relationship on the posed geometry where possible. A dimension copied from the design cannot detect a misplaced part. Correct the shape before repeating it.
 - **Integrate.** Build out the world. Stage a specific sign of use or life where it can be seen. Connect the lighting, materials and effects to conditions in the scene. Watch the action with everything enabled. Does the designed detail survive the final angle, focus, distance, light and motion?
 - **Direct a second pass after the whole piece works.** Open a contact sheet of the real edit, including cuts and exits. Choose its weakest moment. Look closer at that frame and at the best frame. Name the largest visibly unfinished area in each. Identify an omission even if the code already implements every noun in the brief. See [the review method](references/visual-feedback-loop.md).
 - **Repair and compare.** For the most damaging issue predict a visible change, save the source and baseline, change one cause and recapture the same state plus a view to protect. Open both. Keep the better result. Repeat for obvious failures, including holes, intersections, unlit forms, generic repeated shapes and unreadable action. Revisit a polished shot after adding effects. An invisible improvement merits a different shot or a cheaper implementation.
