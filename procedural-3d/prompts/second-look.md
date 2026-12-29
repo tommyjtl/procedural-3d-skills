@@ -8,6 +8,7 @@ Open the actual running result. Put the saved plan, feature list and earlier sco
 
 1. **Cover the caption.** What action is visible without the title? Which object looks lighter, smaller or farther away than it should? Where does the eye land instead of on the action?
 2. **Look at the best frame.** Which prominent part would a person recognize as the same repeated primitive after seeing just two instances? Which broad surface has no evidence of how it was made, used, lit or exposed? Which highlight erases what it was meant to show?
+   - For repeated scenery, check [which instances occupy the frame](../references/screen-coverage.md) at several times. A distant version may dominate a close pass while the most detailed copies stay hidden. Move detail to the visible objects and compare the original view.
 3. **Find the worst half second.** What vanishes, passes through another part, suddenly appears, changes speed without cause or becomes unreadable? Check the ends and cuts too. In a static scene, orbit a little past the preferred angle.
 4. **Name the omission.** Ask what a viewer would expect between the large elements. Trace the joining piece, transition zone, load path, change of material or line of sight. If the detail exists only in code or in a diagnostic close-up, it is still missing from the audience's experience.
 

@@ -40,4 +40,6 @@ The result is one non-indexed `BufferGeometry` with position, normal and linear 
 
 Start with a few distinct prototypes. Use the same seed and dimensions for each prototype's detail levels. Rotate and scale instances, vary crown base with competition and leave paths, rock shelves and openings. Reuse geometry and material per prototype. Avoid regenerating geometry per frame or per placed tree.
 
+Before locking the tiers, [measure the visible area](screen-coverage.md) of individual trees in the actual cut. Start from the camera path, then spend the close detail budget on the copies that fill the frame. Include trees entering at the edge. The geometry exposes its seed and detail level in `geometry.userData.conifer`.
+
 One measured 12-unit tree takes tens of thousands of triangles near, thousands at mid distance and hundreds at the horizon. Count the real cost with `geometry.attributes.position.count / 3`. Limit close detail to the few trees visible to the lens, split large stands into cullable patches and test a transition in motion. Each level preserves the main scaffold but has a distinct silhouette. Switch away from the focus region or use a short stable transition. Use [terrain contact](terrain-and-vegetation.md) to place trunks. A displaced scene or wind system must apply its own transforms consistently to shadow and reflection passes.

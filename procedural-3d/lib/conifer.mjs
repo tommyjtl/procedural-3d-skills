@@ -321,6 +321,7 @@ export function coniferGeometry(T, options = {}) {
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geo.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  geo.userData.conifer = { seed, detail, height, radius }
   geo.computeBoundingBox()
   geo.computeBoundingSphere()
   return geo

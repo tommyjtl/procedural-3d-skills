@@ -90,19 +90,24 @@ test('frame receipts, matched crops, replay and study mode', { timeout: 180000 }
     })
     await check('remote', { doc: { ...plan, url: 'https://example.org/' }, error: /local preview/ })
   })
-  await t.test('surface stale receipts, drift, renderer errors and negative clearance', async () => {
-    await check('history', { error: /Strict replay failed/ })
-    await check('stale', { error: /Stale or missing/ })
-    assert.ok(existsSync(join(dir, 'stale', 'sheet-1.jpg')))
-    await check('error', { error: /test shader error/ })
-    await check('gl', { error: /GL_INVALID_OPERATION/ })
-    const note = await check('note')
-    assert.equal(note.warnings.filter((s) => s.includes('Deprecated')).length, 1)
-    await check('overlap', { error: /clearance/ })
-    assert.ok(existsSync(join(dir, 'overlap', 'frame-open.png')))
-    const corrected = await check('markers', { previous: 'overlap' })
-    assert.ok(corrected.warnings.some((s) => s.includes('changed measurements with an identical image')))
-  })
+  await t.test(
+    'surface stale receipts, drift, renderer errors and negative clearance',
+    async () => {
+      await check('history', { error: /Strict replay failed/ })
+      await check('stale', { error: /Stale or missing/ })
+      assert.ok(existsSync(join(dir, 'stale', 'sheet-1.jpg')))
+      await check('error', { error: /test shader error/ })
+      await check('gl', { error: /GL_INVALID_OPERATION/ })
+      const note = await check('note')
+      assert.equal(note.warnings.filter((s) => s.includes('Deprecated')).length, 1)
+      await check('overlap', { error: /clearance/ })
+      assert.ok(existsSync(join(dir, 'overlap', 'frame-open.png')))
+      const corrected = await check('markers', { previous: 'overlap' })
+      assert.ok(
+        corrected.warnings.some((s) => s.includes('changed measurements with an identical image')),
+      )
+    },
+  )
   await t.test('accept declared loop boundaries and flag unintentional scaling', async () => {
     await check('wrap', { doc: { ...plan, url: base + '/wrap', loopSeconds: 2 } })
     const tiny = await check('tiny')
@@ -136,6 +141,85 @@ test('frame receipts, matched crops, replay and study mode', { timeout: 180000 }
     assert.ok(tree.frames[0].state.triangles > 0)
     assert.ok(tree.frames[0].luma8.max - tree.frames[0].luma8.min > 50)
   })
+  await t.test('count visible pixels per instance and restore the original view', async () => {
+    const doc = readFileSync(resolve(root, 'procedural-3d/references/screen-coverage.md'), 'utf8')
+    const example = doc.split('```js\n')[1].split('\n```')[0]
+    const code = `
+export default function build({ THREE:T, scene, renderer, camera }) {
+  const ortho = new T.OrthographicCamera(-2,2,1,-1,0.1,20)
+  ortho.position.z=5
+  const items=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial(),260)
+  items.userData.tier='group'
+  items.name='panels'
+  const matrix=new T.Matrix4()
+  for(let i=0;i<items.count;i++) {
+    items.setMatrixAt(i,matrix.makeTranslation(i===0?-1:i===259?1:10,0,0))
+    items.setColorAt(i,new T.Color(0x385dd0))
+  }
+  const blocker=new T.Mesh(new T.PlaneGeometry(.5,1),new T.MeshBasicMaterial())
+  blocker.position.set(-1.25,0,1)
+  const glass=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({transparent:true,opacity:.1}))
+  glass.position.set(1,0,1)
+  const tiny=new T.Mesh(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial())
+  tiny.position.set(0,0,.5)
+  tiny.name='single'
+  tiny.userData.tier='single'
+  const hidden=blocker.clone()
+  hidden.visible=false
+  hidden.position.x=1
+  scene.add(items,blocker,glass,hidden,tiny)
+  const previous=new T.WebGLRenderTarget(12,12)
+  const before=items.instanceColor
+  return spec=>{
+    renderer.setRenderTarget(previous)
+    renderer.autoClear=false
+    const input={scene,camera:ortho,renderer,width:240,height:120,mask:true,
+      select:o=>o.userData.tier}
+    const result=opaqueCoverage(T,input)
+    const crop=opaqueCoverage(T,{...input,inset:[0,0,60,0]})
+    const documented=largestCopies(T,scene,camera,renderer)
+    let rejected=0
+    for(const edit of [{inset:[0,0,500,0]},{height:0},{select:()=>true},
+        {width:1e9}]) {
+      try { opaqueCoverage(T,{...input,...edit}) } catch { rejected++ }
+    }
+    const restored=renderer.getRenderTarget()===previous && !renderer.autoClear &&
+      items.instanceColor===before && items.parent===scene && tiny.parent===scene
+    renderer.setRenderTarget(null)
+    renderer.autoClear=true
+    return {first:result.rows[0],last:result.rows[259],single:result.rows[260],
+      invisible:result.rows[10],pixel:result.ids[60*240+181],
+      cropped:crop.rows[259].pixels,skipped:result.skipped,
+      documented:documented.largest.map(o=>o.instance),restored,rejected}
+  }
+}`
+    writeFileSync(join(dir, 'coverage.mjs'), example + '\n' + code)
+    const r = await check('layers', {
+      doc: {
+        study: 'coverage.mjs',
+        width: 640,
+        height: 360,
+        strictReplay: true,
+        frames: [{ id: 'front', time: 0, view: 'front', eye: [0, 0, 5], aim: [0, 0, 0] }],
+      },
+    })
+    const state = r.frames[0].state
+    assert.equal(state.first.pixels, 1800)
+    assert.deepEqual(state.first.rect, [60, 30, 90, 90])
+    assert.equal(state.last.pixels, 3600)
+    assert.equal(state.last.instance, 259)
+    assert.equal(state.pixel, 260)
+    assert.equal(state.skipped.nonOpaque, 1)
+    assert.equal(state.invisible.pixels, 0)
+    assert.equal(state.invisible.rect, null)
+    assert.equal(state.single.instance, null)
+    assert.equal(state.single.pixels, 900)
+    assert.equal(state.cropped, 1800)
+    assert.equal(state.restored, true)
+    assert.equal(state.rejected, 4)
+    assert.deepEqual(state.documented, [259, 0, null])
+    assert.equal(r.replay.pixels, 0)
+  })
 })
 
 test('conifer variants are deterministic, finite and cheaper at distance', async () => {
@@ -146,6 +230,8 @@ test('conifer variants are deterministic, finite and cheaper at distance', async
     const counts = []
     for (const detail of ['far', 'mid', 'near']) {
       const geo = coniferGeometry(T, { ...options, detail })
+      assert.equal(geo.userData.conifer.detail, detail)
+      assert.equal(geo.userData.conifer.seed, seed)
       const { position, normal, color } = geo.attributes
       assert.equal(position.count, color.count)
       assert.equal(normal.count, position.count)
